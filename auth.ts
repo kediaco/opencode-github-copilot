@@ -66,13 +66,13 @@ export namespace AuthCopilot {
       }),
     });
 
-    if (!response.ok) return "failed";
+    if (!response.ok) return { status: "failed" };
 
     const data: AccessTokenResponse = await response.json();
 
     if (data.access_token) {
       return {
-        type: "oauth",
+        status: "success",
         refresh: data.access_token,
         access: "",
         expires: 0,
@@ -81,7 +81,7 @@ export namespace AuthCopilot {
 
     if (data.error === "authorization_pending") return { status: "pending" };
 
-    if (data.error) return { status: "failed" };
+    if (data.error) return { status: "failed" } as const;
 
     return { status: "pending" };
   }
@@ -91,7 +91,7 @@ export namespace AuthCopilot {
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${refresh}`,
-        ...headers(),
+        ...HEADERS,
       },
     });
 
@@ -106,12 +106,10 @@ export namespace AuthCopilot {
     };
   }
 
-  export function headers() {
-    return {
-      "User-Agent": "GitHubCopilotChat/0.26.7",
-      "Editor-Version": "vscode/1.99.3",
-      "Editor-Plugin-Version": "copilot-chat/0.26.7",
-      "Copilot-Integration-Id": "vscode-chat",
-    };
-  }
+  export const HEADERS: Record<string, string> = {
+    "User-Agent": "GitHubCopilotChat/0.26.7",
+    "Editor-Version": "vscode/1.99.3",
+    "Editor-Plugin-Version": "copilot-chat/0.26.7",
+    "Copilot-Integration-Id": "vscode-chat",
+  };
 }
